@@ -22,3 +22,5 @@
 - 모바일 웹에서는 브라우저가 회전을 강제하지 않으므로, CSS가 가로 방향에서 넓은 두 열 레이아웃을 적용한다. 설치형 PWA에는 manifest의 `orientation: landscape`를 설정했다.
 - `dogebi.github.io` 저장소는 이미 개인 사이트를 제공 중이라 변경하지 않는다. 새 공개 저장소 `dogebi/qr-hanki`와 경로 `https://dogebi.github.io/qr-hanki/`를 사용한다.
 - GitHub Actions가 Node 22로 정적 번들을 만들고 Pages에 배포하도록 구성했다.
+
+- GitHub 저장소 dogebi/qr-hanki에 4a592e8을 푸시했다. GitHub Actions 빌드와 Pages 배포가 통과했으며, 공개 URL은 HTTP 200과 가로 화면 확인을 통과했다.
