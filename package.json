@@ -1,0 +1,23 @@
+{
+  "name": "qr-order-companion",
+  "version": "1.0.0",
+  "description": "중국 식당 QR 메뉴를 읽고 주문 카드를 만드는 모바일 웹 앱",
+  "main": "src/main.js",
+  "scripts": {
+    "predev": "node scripts/prepare-assets.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/prepare-assets.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@tesseract.js-data/chi_sim": "^1.0.0",
+    "jsqr": "^1.4.0",
+    "tesseract.js": "^7.0.0",
+    "vite": "^8.4.1"
+  }
+}

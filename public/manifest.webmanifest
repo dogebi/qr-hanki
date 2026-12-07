@@ -1,0 +1,12 @@
+{
+  "name": "QR 한끼 중국 주문 도우미",
+  "short_name": "QR 한끼",
+  "description": "중국 식당 메뉴를 읽고 중국어 주문 카드를 만드세요.",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f6f4ec",
+  "theme_color": "#f6f4ec",
+  "lang": "ko",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
