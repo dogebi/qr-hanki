@@ -24,3 +24,10 @@
 - GitHub Actions가 Node 22로 정적 번들을 만들고 Pages에 배포하도록 구성했다.
 
 - GitHub 저장소 dogebi/qr-hanki에 4a592e8을 푸시했다. GitHub Actions 빌드와 Pages 배포가 통과했으며, 공개 URL은 HTTP 200과 가로 화면 확인을 통과했다.
+
+## QR 카메라 버그 진단
+- 사용자는 Chrome에서 `QR 스캔`을 눌렀으나 QR 코드 인식이 되지 않는다고 보고했다.
+- 소스 확인상 `scanVideo`는 첫 `readyState < 2`에서 후속 반복 예약 없이 종료한다. 실제 브라우저 재현으로 이 경로가 원인인지 확인한 뒤 수정한다.
+- Chrome 가상 카메라와 QR 프레임을 사용해 카메라 경로를 검증한다. 실제 기기/권한 상황은 브라우저 재현과 별개로 남을 수 있다.
+- 수정 후 Chrome 기반 Edge의 가상 카메라에 `https://example.com/order?table=17` QR 영상을 공급했다. 첫 5개 영상 메타데이터 조회를 준비 전 상태로 지연시켜도 QR이 인식되고 페이지 오류가 없음을 확인했다.
+- `node --check src/main.js`와 `npm run build`가 통과했다. 실제 휴대폰 카메라·권한 대화상자는 가상 카메라 검증과 별개로 확인하지 않았다.

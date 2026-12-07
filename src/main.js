@@ -21,6 +21,7 @@ const state = {
   cart: readCart(),
   stream: null,
   scanTimer: 0,
+  cameraSession: 0,
   worker: null,
   selectedQr: '',
   notice: '',
@@ -167,41 +168,61 @@ async function startCamera() {
     status.textContent = '이 브라우저에서는 카메라를 열 수 없어요. QR 사진을 선택해 주세요.';
     return;
   }
+  const session = ++state.cameraSession;
+  let stream;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-    if (state.page !== 'camera') { stream.getTracks().forEach((track) => track.stop()); return; }
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    if (state.page !== 'camera' || session !== state.cameraSession) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
     state.stream = stream;
-    video.srcObject = state.stream;
+    video.srcObject = stream;
     await video.play();
+    if (state.page !== 'camera' || session !== state.cameraSession) return;
     status.textContent = 'QR을 화면 가운데 맞춰주세요.';
-    scanVideo(video);
+    scanVideo(video, status, session);
   } catch {
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    if (state.stream === stream) state.stream = null;
+    if (session !== state.cameraSession) return;
+    window.clearTimeout(state.scanTimer);
     status.textContent = '카메라 권한을 열지 못했어요. 사진을 선택하거나 브라우저 권한을 확인해 주세요.';
   }
 }
 
-function scanVideo(video) {
+function scanVideo(video, status, session) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const read = () => {
-    if (state.page !== 'camera' || !state.stream || video.readyState < 2) return;
-    const scale = Math.min(1, 720 / video.videoWidth);
-    canvas.width = Math.floor(video.videoWidth * scale);
-    canvas.height = Math.floor(video.videoHeight * scale);
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const result = jsQR(image.data, image.width, image.height, { inversionAttempts: 'attemptBoth' });
-    if (result?.data) {
-      state.selectedQr = result.data;
-      navigate('qr');
+    if (state.page !== 'camera' || !state.stream || session !== state.cameraSession) return;
+    if (!ctx || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+      state.scanTimer = window.setTimeout(read, 200);
       return;
     }
-    state.scanTimer = window.setTimeout(read, 180);
+    const scale = Math.min(1, 1280 / video.videoWidth);
+    canvas.width = Math.floor(video.videoWidth * scale);
+    canvas.height = Math.floor(video.videoHeight * scale);
+    try {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const result = jsQR(image.data, image.width, image.height, { inversionAttempts: 'attemptBoth' });
+      if (result?.data) {
+        state.selectedQr = result.data;
+        navigate('qr');
+        return;
+      }
+      status.textContent = 'QR을 찾고 있어요. QR 전체를 화면에 비추고 잠시 기다려 주세요.';
+    } catch {
+      status.textContent = '카메라 화면을 읽지 못했어요. QR 사진을 선택해 주세요.';
+    }
+    state.scanTimer = window.setTimeout(read, 250);
   };
   read();
 }
 
 function stopCamera() {
+  state.cameraSession += 1;
   window.clearTimeout(state.scanTimer);
   state.stream?.getTracks().forEach((track) => track.stop());
   state.stream = null;
